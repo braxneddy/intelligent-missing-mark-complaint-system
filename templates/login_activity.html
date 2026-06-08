@@ -1,0 +1,17 @@
+<h2>Login Activity</h2>
+
+<table border="1">
+    <tr>
+        <th>User</th>
+        <th>Role</th>
+        <th>Login Time</th>
+    </tr>
+
+    {% for activity in activities %}
+    <tr>
+        <td>{{ activity.user.username }}</td>
+        <td>{{ activity.role }}</td>
+        <td>{{ activity.login_time }}</td>
+    </tr>
+    {% endfor %}
+</table>

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Lecturer Complaint Review</h2>
+
+<table border="1">
+    <tr>
+        <th>Student</th>
+        <th>Unit</th>
+        <th>Description</th>
+        <th>Status</th>
+        <th>Action</th>
+    </tr>
+
+    {% for c in complaints %}
+    <tr>
+        <td>{{ c.student.username }}</td>
+        <td>{{ c.unit_name }}</td>
+        <td>{{ c.description }}</td>
+        <td>{{ c.status }}</td>
+        <td>
+            <a href="/complaints/update/{{ c.id }}/resolved/">Approve</a> |
+            <a href="/complaints/update/{{ c.id }}/rejected/">Reject</a>
+        </td>
+    </tr>
+    {% endfor %}
+
+</table>
+
+{% endblock %}

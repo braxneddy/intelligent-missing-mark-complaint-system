@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>My Complaints</h2>
+
+<table border="1" cellpadding="8">
+    <tr>
+        <th>Unit</th>
+        <th>Description</th>
+        <th>Status</th>
+    </tr>
+
+    {% for c in complaints %}
+    <tr>
+        <td>{{ c.unit_name }}</td>
+        <td>{{ c.description }}</td>
+        <td>{{ c.status }}</td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="3">No complaints submitted yet</td>
+    </tr>
+    {% endfor %}
+</table>
+
+{% endblock %}

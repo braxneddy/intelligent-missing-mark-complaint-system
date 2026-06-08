@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2 class="mb-4">📊 Lecturer Dashboard</h2>
+
+<!-- KPI CARDS -->
+<div class="row mb-4">
+
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h3>Total Complaints</h3>
+            <p>{{ total }}</p>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h3>Pending</h3>
+            <p>{{ pending }}</p>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h3>Resolved</h3>
+            <p>{{ resolved }}</p>
+        </div>
+    </div>
+
+</div>
+
+<!-- CHART -->
+<div class="card p-3 mb-4">
+    <h4>Complaint Analytics</h4>
+    <canvas id="chart"></canvas>
+</div>
+
+<!-- RECENT TABLE -->
+<div class="card p-3">
+    <h4>Recent Complaints</h4>
+
+    <table class="table table-bordered">
+        <tr>
+            <th>Student</th>
+            <th>Unit</th>
+            <th>Status</th>
+        </tr>
+
+        {% for c in recent %}
+        <tr>
+            <td>{{ c.student.username }}</td>
+            <td>{{ c.unit_name }}</td>
+            <td>{{ c.status }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+<script>
+const data = {{ chart_data|safe }};
+
+const labels = data.map(item => item.status);
+const values = data.map(item => item.total);
+
+new Chart(document.getElementById("chart"), {
+    type: "bar",
+    data: {
+        labels: labels,
+        datasets: [{
+            label: "Complaints",
+            data: values
+        }]
+    }
+});
+</script>
+
+{% endblock %}

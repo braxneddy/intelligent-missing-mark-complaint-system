@@ -1,0 +1,21 @@
+<h2>Complaints Report</h2>
+
+<table border="1" cellpadding="5">
+    <tr>
+        <th>Student</th>
+        <th>Unit</th>
+        <th>Description</th>
+        <th>Status</th>
+        <th>Date</th>
+    </tr>
+
+    {% for c in complaints %}
+    <tr>
+        <td>{{ c.student.username }}</td>
+        <td>{{ c.unit_name }}</td>
+        <td>{{ c.description }}</td>
+        <td>{{ c.status }}</td>
+        <td>{{ c.created_at }}</td>
+    </tr>
+    {% endfor %}
+</table>

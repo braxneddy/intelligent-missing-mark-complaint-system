@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2 class="mb-4">🎓 Student Dashboard</h2>
+
+<!-- =========================
+     SMART ALERTS (STEP 2)
+========================= -->
+
+{% if high_risk %}
+<div class="alert alert-danger d-flex justify-content-between align-items-center">
+    <div>
+        ⚠ <strong>Attention!</strong> You have {{ high_risk|length }} high priority complaint(s)
+    </div>
+</div>
+{% endif %}
+
+{% if pending > 3 %}
+<div class="alert alert-warning">
+    ⏳ You have many pending complaints. Consider following up.
+</div>
+{% endif %}
+
+<!-- =========================
+     KPI CARDS
+========================= -->
+<div class="row mb-4">
+
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h5>Total Complaints</h5>
+            <p>{{ total }}</p>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h5>Pending</h5>
+            <p>{{ pending }}</p>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h5>Resolved</h5>
+            <p>{{ resolved }}</p>
+        </div>
+    </div>
+
+</div>
+
+<!-- =========================
+     HIGH RISK LIST
+========================= -->
+{% if high_risk %}
+<div class="card p-3 mb-4">
+    <h5>🔥 High Priority Complaints</h5>
+
+    <ul class="list-group">
+        {% for c in high_risk %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+            {{ c.title }}
+            <span class="badge bg-danger">High</span>
+        </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+<!-- =========================
+     CHART
+========================= -->
+<div class="card p-3 mb-4">
+    <h5>Complaint Analytics</h5>
+    <canvas id="chart"></canvas>
+</div>
+
+<!-- =========================
+     RECENT COMPLAINTS
+========================= -->
+<div class="card p-3">
+    <h5>Recent Complaints</h5>
+
+    <table class="table table-bordered">
+        <tr>
+            <th>Title</th>
+            <th>Status</th>
+            <th>Priority</th>
+        </tr>
+
+        {% for c in recent %}
+        <tr>
+            <td>{{ c.title }}</td>
+
+            <td>{{ c.status }}</td>
+
+            <td>
+                {% if c.priority_level == "high" %}
+                    <span class="badge bg-danger">High</span>
+                {% elif c.priority_level == "medium" %}
+                    <span class="badge bg-warning">Medium</span>
+                {% else %}
+                    <span class="badge bg-success">Low</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+<!-- =========================
+     CHART SCRIPT
+========================= -->
+<script>
+const data = {{ chart_data|safe }};
+
+const labels = data.map(item => item.status);
+const values = data.map(item => item.total);
+
+new Chart(document.getElementById("chart"), {
+    type: "bar",
+    data: {
+        labels: labels,
+        datasets: [{
+            label: "Complaints",
+            data: values
+        }]
+    }
+});
+</script>
+
+{% endblock %}

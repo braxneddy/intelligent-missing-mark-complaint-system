@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Notifications (Live)</h2>
+
+<div id="notif-box"></div>
+
+<script>
+function loadNotifications() {
+    fetch("/accounts/api/notifications/")
+        .then(res => res.json())
+        .then(data => {
+            let html = "";
+
+            data.forEach(n => {
+                html += `
+                    <div class="alert alert-info">
+                        ${n.message} <br>
+                        <small>${n.time}</small>
+                    </div>
+                `;
+            });
+
+            document.getElementById("notif-box").innerHTML = html;
+        });
+}
+
+// load immediately
+loadNotifications();
+
+// refresh every 5 seconds (REAL-TIME SIMULATION)
+setInterval(loadNotifications, 5000);
+</script>
+
+{% endblock %}

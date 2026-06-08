@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div style="display:flex; min-height:100vh; font-family:Arial;">
+
+    <!-- SIDEBAR -->
+    <div style="width:220px; background:#1e1e2f; color:white; padding:20px;">
+
+        <h3>📊 Admin Panel</h3>
+
+        <hr>
+
+        <p><a href="/complaints/dashboard/" style="color:#ddd; text-decoration:none;">Dashboard</a></p>
+        <p><a href="/accounts/login-stats/" style="color:#ddd; text-decoration:none;">Login Stats</a></p>
+        <p><a href="/accounts/login-activity/" style="color:#ddd; text-decoration:none;">Activity</a></p>
+        <p><a href="/accounts/peak-hours/" style="color:#ddd; text-decoration:none;">Peak Hours</a></p>
+        <p><a href="/accounts/notifications/" style="color:#ddd; text-decoration:none;">Notifications</a></p>
+
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div style="flex:1; padding:20px; background:#f4f6f9;">
+
+        <h2>🤖 Intelligent Complaint Analytics Dashboard</h2>
+
+        <br>
+
+        <!-- KPI CARDS -->
+        <div style="display:flex; gap:15px; flex-wrap:wrap;">
+
+            <div style="flex:1; min-width:220px; background:#007bff; color:white; padding:20px; border-radius:10px;">
+                <h4>Total Complaints</h4>
+                <h2>{{ total_complaints }}</h2>
+            </div>
+
+            <div style="flex:1; min-width:220px; background:#dc3545; color:white; padding:20px; border-radius:10px;">
+                <h4>High Priority</h4>
+                <h2>{{ high_priority }}</h2>
+            </div>
+
+            <div style="flex:1; min-width:220px; background:#ffc107; color:black; padding:20px; border-radius:10px;">
+                <h4>Medium Priority</h4>
+                <h2>{{ medium_priority }}</h2>
+            </div>
+
+            <div style="flex:1; min-width:220px; background:#198754; color:white; padding:20px; border-radius:10px;">
+                <h4>Low Priority</h4>
+                <h2>{{ low_priority }}</h2>
+            </div>
+
+        </div>
+
+        <br><br>
+
+        <!-- LOGIN ANALYTICS -->
+        <div style="display:flex; gap:15px; flex-wrap:wrap;">
+
+            <div style="flex:1; min-width:220px; background:#6610f2; color:white; padding:20px; border-radius:10px;">
+                <h4>Today's Logins</h4>
+                <h2>{{ total_logins_today }}</h2>
+            </div>
+
+            <div style="flex:1; min-width:220px; background:#20c997; color:white; padding:20px; border-radius:10px;">
+                <h4>Total Users</h4>
+                <h2>{{ total_users }}</h2>
+            </div>
+
+            <div style="flex:1; min-width:220px; background:#fd7e14; color:white; padding:20px; border-radius:10px;">
+                <h4>Peak Hour</h4>
+                <h2>{% if peak_hour %}{{ peak_hour.hour }}{% else %}0{% endif %}</h2>
+            </div>
+
+        </div>
+
+        <br>
+
+        <p><b>Most Active Role:</b> {{ most_common_role }}</p>
+
+        <!-- EXPORT BUTTONS -->
+        <br>
+
+        <a href="/complaints/export/csv/" style="padding:10px 15px; background:black; color:white; text-decoration:none; border-radius:5px;">CSV Export</a>
+
+        <a href="/complaints/export/pdf/" style="padding:10px 15px; background:red; color:white; text-decoration:none; border-radius:5px; margin-left:10px;">PDF Export</a>
+
+        <br><br>
+
+        <!-- ========================= -->
+        <!-- CHARTS SECTION -->
+        <!-- ========================= -->
+
+        <h2>📊 Analytics Charts</h2>
+
+        <canvas id="priorityChart" height="120"></canvas>
+        <br><br>
+        <canvas id="peakChart" height="120"></canvas>
+
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+        <script>
+            // PRIORITY PIE CHART
+            new Chart(document.getElementById('priorityChart'), {
+                type: 'pie',
+                data: {
+                    labels: ['High', 'Medium', 'Low'],
+                    datasets: [{
+                        data: [
+                            {{ high_priority }},
+                            {{ medium_priority }},
+                            {{ low_priority }}
+                        ],
+                        backgroundColor: ['#dc3545', '#ffc107', '#198754']
+                    }]
+                }
+            });
+
+            // PEAK HOURS BAR CHART
+            const peakLabels = [
+                {% for hour, count in peak_hours %}
+                    "{{ hour }}",
+                {% endfor %}
+            ];
+
+            const peakData = [
+                {% for hour, count in peak_hours %}
+                    {{ count }},
+                {% endfor %}
+            ];
+
+            new Chart(document.getElementById('peakChart'), {
+                type: 'bar',
+                data: {
+                    labels: peakLabels,
+                    datasets: [{
+                        label: 'Complaints',
+                        data: peakData
+                    }]
+                }
+            });
+        </script>
+
+        <br><br>
+
+        <!-- PEAK HOURS TABLE -->
+        <h3>📈 Peak Complaint Hours</h3>
+
+        <table border="1" width="100%" cellpadding="10" style="background:white; border-collapse:collapse;">
+            <tr style="background:#343a40; color:white;">
+                <th>Hour</th>
+                <th>Complaints</th>
+            </tr>
+
+            {% for hour, count in peak_hours %}
+            <tr>
+                <td>{{ hour }}:00</td>
+                <td>{{ count }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <br><br>
+
+        <!-- RECENT COMPLAINTS -->
+        <h3>📝 Recent Intelligent Complaints</h3>
+
+        <table border="1" width="100%" cellpadding="10" style="background:white; border-collapse:collapse;">
+
+            <tr style="background:#343a40; color:white;">
+                <th>Student</th>
+                <th>Course</th>
+                <th>Priority</th>
+                <th>Risk Score</th>
+                <th>Status</th>
+            </tr>
+
+            {% for complaint in complaints %}
+            <tr>
+                <td>{{ complaint.student.username }}</td>
+                <td>{{ complaint.course_code }}</td>
+
+                <td>
+                    {% if complaint.priority_level == "high" %}
+                        <span style="color:red;font-weight:bold;">HIGH</span>
+                    {% elif complaint.priority_level == "medium" %}
+                        <span style="color:orange;font-weight:bold;">MEDIUM</span>
+                    {% else %}
+                        <span style="color:green;font-weight:bold;">LOW</span>
+                    {% endif %}
+                </td>
+
+                <td>{{ complaint.risk_score }}</td>
+                <td>{{ complaint.status }}</td>
+            </tr>
+            {% endfor %}
+
+        </table>
+
+        <br><br>
+
+        <!-- LOGIN ACTIVITY -->
+        <h3>🕒 Recent Login Activity</h3>
+
+        <table border="1" width="100%" cellpadding="10" style="background:white; border-collapse:collapse;">
+            <tr style="background:#343a40; color:white;">
+                <th>User</th>
+                <th>Role</th>
+                <th>Login Time</th>
+            </tr>
+
+            {% for a in activities %}
+            <tr>
+                <td>{{ a.user.username }}</td>
+                <td>{{ a.role }}</td>
+                <td>{{ a.login_time }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+    </div>
+</div>
+
+{% endblock %}

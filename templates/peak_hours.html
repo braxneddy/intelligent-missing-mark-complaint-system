@@ -1,0 +1,30 @@
+<h2>Peak Login Hours</h2>
+
+<canvas id="peakChart"></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const labels = [
+        {% for d in data %}
+            "{{ d.hour }}",
+        {% endfor %}
+    ];
+
+    const values = [
+        {% for d in data %}
+            {{ d.total }},
+        {% endfor %}
+    ];
+
+    new Chart(document.getElementById("peakChart"), {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Logins per Hour',
+                data: values
+            }]
+        }
+    });
+</script>

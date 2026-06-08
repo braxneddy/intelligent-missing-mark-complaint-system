@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2 class="mb-4">📊 Intelligent Lecturer Dashboard</h2>
+
+<!-- ========================= -->
+<!-- KPI CARDS -->
+<!-- ========================= -->
+<div class="row mb-4">
+
+    <div class="col-md-3">
+        <div class="card p-3 shadow-sm">
+            <h6>Total Complaints</h6>
+            <h3>{{ total }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card p-3 shadow-sm bg-warning text-dark">
+            <h6>Pending</h6>
+            <h3>{{ pending }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card p-3 shadow-sm bg-success text-white">
+            <h6>Resolved</h6>
+            <h3>{{ resolved }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card p-3 shadow-sm bg-danger text-white">
+            <h6>Rejected</h6>
+            <h3>{{ rejected }}</h3>
+        </div>
+    </div>
+
+</div>
+
+<!-- ========================= -->
+<!-- SUMMARY SECTION -->
+<!-- ========================= -->
+<div class="card p-3 mb-4 shadow-sm">
+    <h4>📌 Priority Summary</h4>
+
+    <div class="row mt-3">
+        <div class="col-md-4">
+            <p><b>High Priority:</b> {{ summary.high }}</p>
+        </div>
+        <div class="col-md-4">
+            <p><b>Medium Priority:</b> {{ summary.medium }}</p>
+        </div>
+        <div class="col-md-4">
+            <p><b>Low Priority:</b> {{ summary.low }}</p>
+        </div>
+    </div>
+</div>
+
+<!-- ========================= -->
+<!-- URGENT COMPLAINTS -->
+<!-- ========================= -->
+<div class="card p-3 mb-4 shadow-sm">
+    <h4>🚨 Urgent Complaints</h4>
+
+    <table class="table table-striped mt-3">
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Course</th>
+                <th>Title</th>
+                <th>Priority</th>
+                <th>Risk Score</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for c in urgent %}
+            <tr>
+                <td>{{ c.student.username }}</td>
+                <td>{{ c.course_code }}</td>
+                <td>{{ c.title }}</td>
+                <td>{{ c.priority_level }}</td>
+                <td>{{ c.risk_score }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5">No urgent complaints</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- ========================= -->
+<!-- MISSING MARKS -->
+<!-- ========================= -->
+<div class="card p-3 mb-4 shadow-sm">
+    <h4>📌 Missing Marks Cases</h4>
+
+    <table class="table table-hover mt-3">
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Course</th>
+                <th>Status</th>
+                <th>Risk</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for m in missing_marks %}
+            <tr>
+                <td>{{ m.student.username }}</td>
+                <td>{{ m.course_code }}</td>
+                <td>{{ m.status }}</td>
+                <td>{{ m.risk_score }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4">No missing marks detected</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- ========================= -->
+<!-- DUPLICATES -->
+<!-- ========================= -->
+<div class="card p-3 mb-4 shadow-sm">
+    <h4>🔁 Duplicate Complaints</h4>
+
+    {% for key, items in duplicates.items %}
+        <div class="border p-2 mb-2">
+            <b>{{ key }}</b>
+            <p>{{ items|length }} similar complaints</p>
+        </div>
+    {% empty %}
+        <p>No duplicates found</p>
+    {% endfor %}
+</div>
+
+<!-- ========================= -->
+<!-- RECENT COMPLAINTS -->
+<!-- ========================= -->
+<div class="card p-3 mb-4 shadow-sm">
+    <h4>📝 Recent Complaints</h4>
+
+    <table class="table table-hover mt-3">
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Title</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for c in recent %}
+            <tr>
+                <td>{{ c.student.username }}</td>
+                <td>{{ c.title }}</td>
+
+                <td>
+                    {% if c.status == "pending" %}
+                        <span class="badge bg-warning">Pending</span>
+                    {% elif c.status == "resolved" %}
+                        <span class="badge bg-success">Resolved</span>
+                    {% else %}
+                        <span class="badge bg-danger">Rejected</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="3">No complaints yet</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

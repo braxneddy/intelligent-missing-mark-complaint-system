@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<div style="display:flex; min-height:100vh; font-family:Arial;">
+
+    <!-- SIDEBAR -->
+    <div style="width:220px; background:#1e1e2f; color:white; padding:20px;">
+        <h3>📊 Admin</h3>
+
+        <p><a href="/dashboard/" style="color:#ddd;">Dashboard</a></p>
+        <p><a href="/stats/" style="color:#ddd;">Stats</a></p>
+        <p><a href="/activity/" style="color:#ddd;">Activity</a></p>
+        <p><a href="/peak/" style="color:#ddd;">Peak</a></p>
+    </div>
+
+    <!-- MAIN -->
+    <div style="flex:1; padding:20px; background:#f4f6f9;">
+
+        <h2>Analytics Dashboard</h2>
+
+        <!-- ALERT -->
+        <div style="padding:10px; margin-bottom:15px; background:#222; color:white;">
+            {{ alert_message }}
+        </div>
+
+        <!-- KPIs -->
+        <div style="display:flex; gap:10px;">
+
+            <div style="flex:1; background:#007bff; color:white; padding:15px;">
+                <h4>Today Logins</h4>
+                <h2>{{ total_logins_today }}</h2>
+            </div>
+
+            <div style="flex:1; background:#28a745; color:white; padding:15px;">
+                <h4>Users</h4>
+                <h2>{{ total_users }}</h2>
+            </div>
+
+            <div style="flex:1; background:#ffc107; padding:15px;">
+                <h4>ML Prediction</h4>
+                <h2>{{ ml_prediction }}</h2>
+            </div>
+
+        </div>
+
+        <p>Most Active Role: <b>{{ most_common_role }}</b></p>
+
+        <br>
+
+        <!-- =========================
+             CHART SECTION
+        ========================== -->
+
+        <h3>📊 Peak Hour Analysis</h3>
+        <canvas id="peakChart" width="400" height="200"></canvas>
+
+        <script>
+            const peakData = {{ peak_hours|safe }};
+
+            const labels = peakData.map(item => item.hour);
+            const values = peakData.map(item => item.total_requests);
+
+            new Chart(document.getElementById('peakChart'), {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Requests per Hour',
+                        data: values,
+                        backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        </script>
+
+        <br><br>
+
+        <!-- EXPORT BUTTONS -->
+        <a href="/export/csv/" style="padding:10px;background:black;color:white;">CSV Export</a>
+        <a href="/export/pdf/" style="padding:10px;background:red;color:white;margin-left:10px;">PDF Export</a>
+
+        <br><br>
+
+        <!-- ACTIVITY TABLE -->
+        <table border="1" width="100%" cellpadding="8">
+            <tr>
+                <th>User</th>
+                <th>Role</th>
+                <th>Time</th>
+            </tr>
+
+            {% for a in activities %}
+            <tr>
+                <td>{{ a.user.username }}</td>
+                <td>{{ a.role }}</td>
+                <td>{{ a.login_time }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+    </div>
+</div>
+
+{% endblock %}
